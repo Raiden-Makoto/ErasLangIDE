@@ -20,7 +20,11 @@ export default async function handler(req, res) {
         // This is where we use the secret you added to Vercel
         'Authorization': `Bearer ${process.env.HF_TOKEN}`,
       },
-      body: JSON.stringify({ code, inputs }),
+      body: JSON.stringify({ 
+        code, 
+        inputs,
+        password: process.env.HF_TOKEN 
+      }),
     });
 
     const data = await response.json();
