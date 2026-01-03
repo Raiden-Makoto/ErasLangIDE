@@ -29,7 +29,7 @@ export default async function handler(req, res) {
 
     const data = await response.json();
 
-    // 5. Return the result (or the engine's error) back to your React app
+    // 5. Return the result (or the engine's error) back to the ErasLang Compiler
     return res.status(response.status).json(data);
 
   } catch (error) {

@@ -1,6 +1,6 @@
-# React App
+# ErasLang Compiler
 
-A simple React application built with Vite.
+The ErasLang Compiler IDE - A web-based development environment for the ErasLang programming language.
 
 ## Getting Started
 
@@ -19,7 +19,7 @@ npm run dev
 ```bash
 npm run dev:vercel
 ```
-   This will start Vercel dev server which handles both the React app and API routes.
+   This will start Vercel dev server which handles both the ErasLang Compiler and API routes.
 
 3. Build for production:
 ```bash
