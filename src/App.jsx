@@ -286,7 +286,7 @@ function App() {
 
       <div style={{ marginBottom: '10px', marginTop: '20px' }}>
         <label style={{ color: '#00FF41', display: 'block', marginBottom: '5px', fontFamily: '"Courier New", Courier, monospace' }}>
-          INPUTS (Comma separated integers for TELL ME WHY):
+          INPUTS (Comma separated integers for QUESTION...?):
         </label>
         <input 
           type="text" 
@@ -310,7 +310,7 @@ function App() {
           fontFamily: '"Courier New", Courier, monospace',
           fontStyle: 'italic'
         }}>
-          Tip: Every "TELL ME WHY" in your code needs one number in the box above.
+          Tip: Every "QUESTION...?" in your code needs one number in the box above.
         </div>
       </div>
 

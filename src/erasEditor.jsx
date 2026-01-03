@@ -23,7 +23,7 @@ const ErasEditor = ({ value, onChange }) => {
           // 2. The Blank Space (Variables & IO)
           [/BLANK SPACE/, 'keyword.declaration'],
           [/YOU BELONG WITH ME/, 'keyword.assignment'],
-          [/TELL ME WHY/, 'keyword.function.input'],
+          [/QUESTION\.\.\.\?/, 'keyword.function.input'],
           [/SPEAK NOW/, 'keyword.function.print'],
 
           // 3. Control Flow (Trouble & The Woods)
@@ -42,12 +42,13 @@ const ErasEditor = ({ value, onChange }) => {
           [/THE 1/, 'keyword.operator.or'],
           [/LOOK WHAT YOU MADE ME DO/, 'keyword.operator.not'],
           [/STAY STAY STAY/, 'keyword.operator.eq'],
-          [/ENOUGH TALK/, 'keyword.operator.block-end'],
+          [/LET'S GO BATTLE/, 'keyword.operator.gt'],
+          [/CALL IT WHAT YOU WANT/, 'keyword.operator.block-end'],
 
           // 5. The Vault (Functions)
           [/FROM THE VAULT/, 'keyword.function.declaration'],
-          [/I'LL NAME MINE/, 'keyword.function.parameter'],
-          [/I'LL BE BACK/, 'keyword.function.return'],
+          [/THE STORY OF US/, 'keyword.function.parameter'],
+          [/IMGONNAGETYOUBACK/, 'keyword.function.return'],
           [/CLEAN/, 'keyword.function.declaration-end'],
           [/PLAY(?=\s+\w+\()/, 'keyword.function.call'],
 
@@ -101,6 +102,8 @@ const ErasEditor = ({ value, onChange }) => {
         { token: 'keyword.operator.block-end', foreground: '00FF41', fontStyle: 'bold' },
         { token: 'keyword.operator.add', foreground: '00FF41' },
         { token: 'keyword.operator.sub', foreground: '00FF41' },
+        { token: 'keyword.operator.eq', foreground: '00FF41' },
+        { token: 'keyword.operator.gt', foreground: 'FF6B35', fontStyle: 'bold' }, // Orange-red for comparison >
 
         // 5. Variables & Constants
         { token: 'variable.constant', foreground: 'FFD700', fontStyle: 'italic' },
