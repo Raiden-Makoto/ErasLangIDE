@@ -62,16 +62,29 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentTheme, setCurrentTheme] = useState("default");
   const [showThemeDropdown, setShowThemeDropdown] = useState(false);
+  const [userInputs, setUserInputs] = useState("");
 
   const runPerformance = async () => {
     setIsLoading(true);
     setOutput("Executing...");
-    
+
+    // Convert "13, 22, 1989" -> [13, 22, 1989], or [] if empty
+    const parsedInputs = userInputs && userInputs.trim() !== ""
+      ? userInputs
+          .split(",")
+          .map(val => val.trim())
+          .filter(val => val !== "" && !isNaN(val)) // Remove empty strings and non-numbers
+          .map(Number) // Convert to actual Integers
+      : []; // Default to empty array if no input
+
     try {
       const response = await fetch("/api/perform", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, inputs: [] }),
+        body: JSON.stringify({ 
+          code, 
+          inputs: parsedInputs // Matches the backend requirement
+        }),
       });
 
       const data = await response.json();
@@ -82,7 +95,7 @@ function App() {
         setOutput(`Error: ${data.error}`);
       }
     } catch (err) {
-      setOutput("Bridge Error: Could not reach the stage.");
+      setOutput("Input Error: Failed to provide the data.");
     } finally {
       setIsLoading(false);
     }
@@ -270,6 +283,36 @@ function App() {
       </header>
 
       <ErasEditor value={code} onChange={setCode} />
+
+      <div style={{ marginBottom: '10px', marginTop: '20px' }}>
+        <label style={{ color: '#00FF41', display: 'block', marginBottom: '5px', fontFamily: '"Courier New", Courier, monospace' }}>
+          INPUTS (Comma separated integers for TELL ME WHY):
+        </label>
+        <input 
+          type="text" 
+          value={userInputs}
+          onChange={(e) => setUserInputs(e.target.value)}
+          placeholder="e.g. 13, 22, 89"
+          style={{
+            width: '100%',
+            padding: '10px',
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            color: '#00FF41',
+            border: '1px solid #333',
+            borderRadius: '4px',
+            fontFamily: '"Courier New", Courier, monospace'
+          }}
+        />
+        <div style={{ 
+          color: '#00FF41', 
+          fontSize: '14px', 
+          marginTop: '5px', 
+          fontFamily: '"Courier New", Courier, monospace',
+          fontStyle: 'italic'
+        }}>
+          Tip: Every "TELL ME WHY" in your code needs one number in the box above.
+        </div>
+      </div>
 
       <div className="terminal-container" style={{
         marginTop: '20px',
