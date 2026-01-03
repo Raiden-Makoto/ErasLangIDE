@@ -8,13 +8,109 @@ const ErasEditor = ({ value, onChange }) => {
     onChange(value);
   };
 
+  const handleEditorWillMount = (monaco) => {
+    // 1. Register the language ID
+    monaco.languages.register({ id: 'eraslang' });
+
+    // 2. Define the Tokenizer (Monarch)
+    monaco.languages.setMonarchTokensProvider('eraslang', {
+      tokenizer: {
+        root: [
+          // 1. The Setlist (Entry/Exit)
+          [/ARE YOU READY FOR IT\?/, 'keyword.control.start'],
+          [/LONG LIVE/, 'keyword.control.end'],
+
+          // 2. The Blank Space (Variables & IO)
+          [/BLANK SPACE/, 'keyword.declaration'],
+          [/YOU BELONG WITH ME/, 'keyword.assignment'],
+          [/TELL ME WHY/, 'keyword.function.input'],
+          [/SPEAK NOW/, 'keyword.function.print'],
+
+          // 3. Control Flow (Trouble & The Woods)
+          [/I KNEW YOU WERE TROUBLE/, 'keyword.control.if'],
+          [/YOU'RE ON YOUR OWN, KID/, 'keyword.control.else'],
+          [/EXILE/, 'keyword.control.if-end'],
+          [/IS IT OVER NOW\?/, 'keyword.control.while'],
+          [/OUT OF THE WOODS/, 'keyword.control.while-end'],
+          [/WE ARE NEVER EVER GETTING BACK TOGETHER/, 'keyword.control.break'],
+
+          // 4. The "Shake It Off" Block (Math & Logic)
+          [/SHAKE IT OFF/, 'keyword.operator.block-start'],
+          [/MINE/, 'keyword.operator.add'],
+          [/BACK TO DECEMBER/, 'keyword.operator.sub'],
+          [/ME!/, 'keyword.operator.and'],
+          [/THE 1/, 'keyword.operator.or'],
+          [/LOOK WHAT YOU MADE ME DO/, 'keyword.operator.not'],
+          [/STAY STAY STAY/, 'keyword.operator.eq'],
+          [/ENOUGH TALK/, 'keyword.operator.block-end'],
+
+          // 5. The Vault (Functions)
+          [/FROM THE VAULT/, 'keyword.function.declaration'],
+          [/I'LL NAME MINE/, 'keyword.function.parameter'],
+          [/I'LL BE BACK/, 'keyword.function.return'],
+          [/CLEAN/, 'keyword.function.declaration-end'],
+          [/PLAY(?=\s+\w+\()/, 'keyword.function.call'],
+
+          // 6. Global Constants
+          [/\b(enchanted|exile|thirteen)\b/, 'variable.constant'],
+
+          // 7. Standard Literals & Whitespace
+          [/"[^"]*"/, 'string'],
+          [/\d+/, 'number'],
+          { include: '@whitespace' },
+        ],
+        whitespace: [
+          [/[ \t\r\n]+/, 'white'],
+          [/\/\*/, 'comment', '@comment'],
+          [/\/\/.*$/, 'comment'],
+        ],
+        comment: [
+          [/[^\/*]+/, 'comment'],
+          [/\*\//, 'comment', '@pop'],
+          [/[\/*]/, 'comment']
+        ],
+      },
+    });
+  };
+
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor;
     // Customize theme for semi-transparent background
     monaco.editor.defineTheme('eras-dark', {
       base: 'vs-dark',
       inherit: true,
-      rules: [],
+      rules: [
+        // 1. Structural Anchors (White/Bold)
+        { token: 'keyword.control.start', foreground: 'FFFFFF', fontStyle: 'bold' },
+        { token: 'keyword.control.end', foreground: 'FFFFFF', fontStyle: 'bold' },
+        { token: 'keyword.function.declaration', foreground: 'FFFFFF', fontStyle: 'bold' },
+        { token: 'keyword.function.declaration-end', foreground: 'FFFFFF', fontStyle: 'bold' },
+
+        // 2. The Trouble (High-Saturate Red)
+        { token: 'keyword.control.if', foreground: 'FF0033', fontStyle: 'bold' },
+        { token: 'keyword.control.if-end', foreground: 'FF0033' },
+        { token: 'keyword.control.else', foreground: 'FF8C00' }, // Dark Orange
+
+        // 3. The Woods (Neon Cyan)
+        { token: 'keyword.control.while', foreground: '00F5FF', fontStyle: 'bold' },
+        { token: 'keyword.control.while-end', foreground: '00F5FF' },
+        { token: 'keyword.control.break', foreground: 'FFD700' },
+
+        // 4. Math & Logic Blocks (Vivid Green)
+        { token: 'keyword.operator.block-start', foreground: '00FF41', fontStyle: 'bold' },
+        { token: 'keyword.operator.block-end', foreground: '00FF41', fontStyle: 'bold' },
+        { token: 'keyword.operator.add', foreground: '00FF41' },
+        { token: 'keyword.operator.sub', foreground: '00FF41' },
+
+        // 5. Variables & Constants
+        { token: 'variable.constant', foreground: 'FFD700', fontStyle: 'italic' },
+        { token: 'keyword.declaration', foreground: 'E066FF' }, // Bright Orchid
+        { token: 'keyword.assignment', foreground: 'E066FF' },
+
+        // 6. Literals
+        { token: 'string', foreground: 'FFFFFF', fontStyle: 'italic' },
+        { token: 'number', foreground: '7BC8F6' },
+      ],
       colors: {
         'editor.background': '#1e1e1e4D', // 30% alpha for transparency
       }
@@ -23,14 +119,15 @@ const ErasEditor = ({ value, onChange }) => {
   };
 
   return (
-    <div className="editor-container" style={{ border: '1px solid #444', borderRadius: '8px', overflow: 'hidden', width: '100%', backgroundColor: 'rgba(30, 30, 30, 0.7)' }}>
+    <div className="editor-container monaco-editor-container" style={{ overflow: 'hidden', width: '100%' }}>
       <Editor
         height="50vh"
         width="100%"
         theme="eras-dark"
-        defaultLanguage="python" // Temporary placeholder until we define ErasLang
+        defaultLanguage="eraslang"
         defaultValue={value}
         onChange={handleEditorChange}
+        beforeMount={handleEditorWillMount}
         onMount={handleEditorDidMount}
         options={{
           fontSize: 16,

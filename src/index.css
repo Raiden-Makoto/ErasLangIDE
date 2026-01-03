@@ -69,3 +69,10 @@ code {
   border-radius: 4px;
   font-family: 'Courier New', monospace;
 }
+
+.monaco-editor-container {
+  background-color: rgba(0, 0, 0, 0.3); /* The 30% alpha you mentioned */
+  backdrop-filter: blur(4px); /* Optional: Adds a "Frosted" look to the background */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}

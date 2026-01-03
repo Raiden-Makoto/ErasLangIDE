@@ -88,6 +88,18 @@ function App() {
     }
   };
 
+  const saveToFile = () => {
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'main.eras';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const currentThemeObj = theme[currentTheme];
   
   // Update body background when theme changes
@@ -113,6 +125,35 @@ function App() {
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
         <h1 style={{ color: "white", fontFamily: "cursive" }}>ErasLang IDE</h1>
         <div style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
+          <button 
+            onClick={saveToFile}
+            onMouseEnter={(e) => {
+              e.target.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+              e.target.style.borderColor = "rgba(255, 255, 255, 0.5)";
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.backgroundColor = "transparent";
+              e.target.style.borderColor = "rgba(255, 255, 255, 0.3)";
+            }}
+            style={{ 
+              padding: "10px", 
+              backgroundColor: "transparent", 
+              border: "1px solid rgba(255, 255, 255, 0.3)", 
+              borderRadius: "5px", 
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transition: "all 0.2s ease"
+            }}
+            title="Save to .eras file"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+          </button>
           <button 
             onClick={runPerformance} 
             disabled={isLoading}
@@ -230,8 +271,26 @@ function App() {
 
       <ErasEditor value={code} onChange={setCode} />
 
-      <div className="terminal" style={{ marginTop: "20px", padding: "15px", backgroundColor: "rgba(30, 30, 30, 0.7)", color: "#00ff00", borderRadius: "8px", minHeight: "250px", height: "30vh", whiteSpace: "pre-wrap", fontFamily: "monospace", width: "100%", overflow: "auto" }}>
-        {output}
+      <div className="terminal-container" style={{
+        marginTop: '20px',
+        backgroundColor: '#000000',
+        border: '2px solid #333',
+        borderRadius: '4px',
+        padding: '10px',
+        fontFamily: '"Courier New", Courier, monospace',
+        minHeight: '250px',
+        height: '30vh',
+        overflow: 'auto'
+      }}>
+        <div style={{ color: '#00FF41', marginBottom: '5px' }}>&gt; OUTPUT:</div>
+        <pre style={{ 
+          color: '#00FF41', 
+          margin: 0, 
+          whiteSpace: 'pre-wrap', 
+          fontSize: '14px' 
+        }}>
+          {output || "Waiting for performance..."}
+        </pre>
       </div>
     </div>
   );
