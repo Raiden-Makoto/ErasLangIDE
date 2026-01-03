@@ -1,10 +1,23 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ErasEditor from "./erasEditor";
+
+const theme = {
+  default: {
+    background: "#000000",
+    buttonColor: "#1e1e1e",
+  },
+  red: {
+    background: "#951e1a",
+    buttonColor: "#954d25",
+  }
+};
 
 function App() {
   const [code, setCode] = useState('ARE YOU READY FOR IT?\n    SPEAK NOW "Hello Eras Tour"\nLONG LIVE');
   const [output, setOutput] = useState("Terminal ready for performance...");
   const [isLoading, setIsLoading] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState("default");
+  const [showThemeDropdown, setShowThemeDropdown] = useState(false);
 
   const runPerformance = async () => {
     setIsLoading(true);
@@ -31,22 +44,147 @@ function App() {
     }
   };
 
+  const currentThemeObj = theme[currentTheme];
+  
+  // Update body background when theme changes
+  useEffect(() => {
+    document.body.style.background = theme[currentTheme].background;
+  }, [currentTheme]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showThemeDropdown && !event.target.closest('[data-theme-dropdown]')) {
+        setShowThemeDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showThemeDropdown]);
+
   return (
     <div style={{ padding: "20px", width: "100%", maxWidth: "1600px", margin: "0 auto", fontFamily: "sans-serif", boxSizing: "border-box" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
         <h1 style={{ color: "white", fontFamily: "cursive" }}>ErasLang IDE</h1>
-        <button 
-          onClick={runPerformance} 
-          disabled={isLoading}
-          style={{ padding: "10px 30px", fontSize: "18px", backgroundColor: "#8a2be2", color: "white", fontFamily: "cursive", border: "none", borderRadius: "5px", cursor: "pointer" }}
-        >
-          {isLoading ? "Performing..." : "PERFORM"}
-        </button>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
+          <button 
+            onClick={runPerformance} 
+            disabled={isLoading}
+            style={{ padding: "10px 30px", fontSize: "18px", backgroundColor: currentThemeObj.buttonColor, color: "white", fontFamily: "cursive", border: "none", borderRadius: "5px", cursor: "pointer" }}
+          >
+            {isLoading ? "Performing..." : "PERFORM"}
+          </button>
+          <div style={{ position: "relative" }} data-theme-dropdown>
+            <button
+              onClick={() => setShowThemeDropdown(!showThemeDropdown)}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+                e.target.style.borderColor = "rgba(255, 255, 255, 0.5)";
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = "transparent";
+                e.target.style.borderColor = "rgba(255, 255, 255, 0.3)";
+              }}
+              style={{ 
+                padding: "10px", 
+                backgroundColor: "transparent", 
+                border: "1px solid rgba(255, 255, 255, 0.3)", 
+                borderRadius: "5px", 
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                transition: "all 0.2s ease"
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"></path>
+              </svg>
+            </button>
+            {showThemeDropdown && (
+              <div style={{
+                position: "absolute",
+                right: 0,
+                top: "100%",
+                marginTop: "8px",
+                backgroundColor: "rgba(30, 30, 30, 0.98)",
+                backdropFilter: "blur(10px)",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
+                borderRadius: "8px",
+                padding: "8px 0",
+                minWidth: "150px",
+                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1)",
+                zIndex: 1000,
+                overflow: "hidden"
+              }}>
+                {Object.keys(theme).map((themeName, index) => (
+                  <React.Fragment key={themeName}>
+                    <button
+                      onClick={() => {
+                        setCurrentTheme(themeName);
+                        setShowThemeDropdown(false);
+                      }}
+                      onMouseEnter={(e) => {
+                        if (currentTheme !== themeName) {
+                          e.target.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (currentTheme !== themeName) {
+                          e.target.style.backgroundColor = "transparent";
+                        }
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: "12px 20px",
+                        backgroundColor: currentTheme === themeName ? "rgba(255, 255, 255, 0.15)" : "transparent",
+                        color: "white",
+                        border: "none",
+                        cursor: "pointer",
+                        textAlign: "left",
+                        fontFamily: "sans-serif",
+                        fontSize: "14px",
+                        textTransform: "capitalize",
+                        transition: "all 0.2s ease",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px"
+                      }}
+                    >
+                      <div style={{
+                        width: "12px",
+                        height: "12px",
+                        borderRadius: "50%",
+                        backgroundColor: theme[themeName].background,
+                        border: "1px solid rgba(255, 255, 255, 0.3)",
+                        flexShrink: 0
+                      }}></div>
+                      <span>{themeName}</span>
+                      {currentTheme === themeName && (
+                        <span style={{ marginLeft: "auto", fontSize: "12px" }}>✓</span>
+                      )}
+                    </button>
+                    {index < Object.keys(theme).length - 1 && (
+                      <div style={{
+                        height: "1px",
+                        backgroundColor: "rgba(255, 255, 255, 0.1)",
+                        margin: "4px 0"
+                      }}></div>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
       <ErasEditor value={code} onChange={setCode} />
 
-      <div className="terminal" style={{ marginTop: "20px", padding: "15px", backgroundColor: "#1e1e1e", color: "#00ff00", borderRadius: "8px", minHeight: "250px", height: "30vh", whiteSpace: "pre-wrap", fontFamily: "monospace", width: "100%", overflow: "auto" }}>
+      <div className="terminal" style={{ marginTop: "20px", padding: "15px", backgroundColor: "rgba(30, 30, 30, 0.7)", color: "#00ff00", borderRadius: "8px", minHeight: "250px", height: "30vh", whiteSpace: "pre-wrap", fontFamily: "monospace", width: "100%", overflow: "auto" }}>
         {output}
       </div>
     </div>
