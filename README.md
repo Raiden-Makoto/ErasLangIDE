@@ -13,6 +13,13 @@ npm install
 ```bash
 npm run dev
 ```
+   This uses Vite (API routes won't work in this mode).
+   
+   For testing API endpoints with full Vercel serverless function support, use:
+```bash
+npm run dev:vercel
+```
+   This will start Vercel dev server which handles both the React app and API routes.
 
 3. Build for production:
 ```bash
