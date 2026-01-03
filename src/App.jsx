@@ -1,122 +1,56 @@
-import { useState } from 'react'
+import React, { useState } from "react";
+import ErasEditor from "./erasEditor";
 
 function App() {
-  const [count, setCount] = useState(0)
-  const [apiResponse, setApiResponse] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [performResponse, setPerformResponse] = useState(null)
-  const [performLoading, setPerformLoading] = useState(false)
-  const [performError, setPerformError] = useState(null)
+  const [code, setCode] = useState('ARE YOU READY FOR IT?\n    SPEAK NOW "Hello Eras Tour"\nLONG LIVE');
+  const [output, setOutput] = useState("Terminal ready for performance...");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const testFetch = async () => {
-    setLoading(true)
-    setError(null)
-    setApiResponse(null)
+  const runPerformance = async () => {
+    setIsLoading(true);
+    setOutput("Executing...");
     
     try {
-      const response = await fetch('/api/hello')
-      const data = await response.json()
-      setApiResponse(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+      const response = await fetch("/api/perform", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, inputs: [] }),
+      });
 
-  const testPerform = async () => {
-    setPerformLoading(true)
-    setPerformError(null)
-    setPerformResponse(null)
-    
-    try {
-      const payload = {
-        code: "ARE YOU READY FOR IT?\n    SPEAK NOW \"Hello World\"\nLONG LIVE",
-        inputs: []
-      }
+      const data = await response.json();
       
-      const response = await fetch('/api/perform', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      })
-      
-      const data = await response.json()
-      setPerformResponse(data)
-      
-      if (!response.ok) {
-        setPerformError(`HTTP ${response.status}: ${data.error || 'Unknown error'}`)
+      if (data.status === "success") {
+        setOutput(data.output || "Performance complete with no output.");
+      } else {
+        setOutput(`❌ Error: ${data.error}`);
       }
     } catch (err) {
-      setPerformError(err.message)
+      setOutput("💔 Bridge Error: Could not reach the stage.");
     } finally {
-      setPerformLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
-    <div className="app">
-      <h1>React App</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div style={{ padding: "20px", width: "100%", maxWidth: "1600px", margin: "0 auto", fontFamily: "sans-serif", boxSizing: "border-box" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+        <h1 style={{ color: "white", fontFamily: "cursive" }}>ErasLang IDE</h1>
+        <button 
+          onClick={runPerformance} 
+          disabled={isLoading}
+          style={{ padding: "10px 30px", fontSize: "18px", backgroundColor: "#8a2be2", color: "white", fontFamily: "cursive", border: "none", borderRadius: "5px", cursor: "pointer" }}
+        >
+          {isLoading ? "Performing..." : "PERFORM"}
         </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-        
-        <div style={{ marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-          <h2 style={{ marginBottom: '1rem', fontSize: '1.5rem' }}>API Tests</h2>
-          
-          <div style={{ marginBottom: '2rem' }}>
-            <button onClick={testFetch} disabled={loading} style={{ marginRight: '1rem' }}>
-              {loading ? 'Loading...' : 'Test /api/hello'}
-            </button>
-            
-            {error && (
-              <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(255,0,0,0.2)', borderRadius: '4px' }}>
-                <strong>Error:</strong> {error}
-              </div>
-            )}
-            
-            {apiResponse && (
-              <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(0,255,0,0.1)', borderRadius: '4px', textAlign: 'left' }}>
-                <strong>Response:</strong>
-                <pre style={{ marginTop: '0.5rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                  {JSON.stringify(apiResponse, null, 2)}
-                </pre>
-              </div>
-            )}
-          </div>
+      </header>
 
-          <div style={{ paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-            <h3 style={{ marginBottom: '1rem', fontSize: '1.2rem' }}>Perform API Test</h3>
-            <button onClick={testPerform} disabled={performLoading}>
-              {performLoading ? 'Loading...' : 'Test /api/perform'}
-            </button>
-            
-            {performError && (
-              <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(255,0,0,0.2)', borderRadius: '4px' }}>
-                <strong>Error:</strong> {performError}
-              </div>
-            )}
-            
-            {performResponse && (
-              <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(0,255,0,0.1)', borderRadius: '4px', textAlign: 'left' }}>
-                <strong>Response:</strong>
-                <pre style={{ marginTop: '0.5rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                  {JSON.stringify(performResponse, null, 2)}
-                </pre>
-              </div>
-            )}
-          </div>
-        </div>
+      <ErasEditor value={code} onChange={setCode} />
+
+      <div className="terminal" style={{ marginTop: "20px", padding: "15px", backgroundColor: "#1e1e1e", color: "#00ff00", borderRadius: "8px", minHeight: "250px", height: "30vh", whiteSpace: "pre-wrap", fontFamily: "monospace", width: "100%", overflow: "auto" }}>
+        {output}
       </div>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
