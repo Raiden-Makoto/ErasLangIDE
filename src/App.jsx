@@ -22,10 +22,10 @@ function App() {
       if (data.status === "success") {
         setOutput(data.output || "Performance complete with no output.");
       } else {
-        setOutput(`❌ Error: ${data.error}`);
+        setOutput(`Error: ${data.error}`);
       }
     } catch (err) {
-      setOutput("💔 Bridge Error: Could not reach the stage.");
+      setOutput("Bridge Error: Could not reach the stage.");
     } finally {
       setIsLoading(false);
     }
