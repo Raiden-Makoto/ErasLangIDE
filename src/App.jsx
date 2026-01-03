@@ -87,15 +87,40 @@ function App() {
         }),
       });
 
+      // Check if response is OK
+      if (!response.ok) {
+        let errorMessage = `HTTP Error ${response.status}: `;
+        try {
+          const errorData = await response.json();
+          errorMessage += errorData.error || errorData.message || response.statusText;
+        } catch {
+          errorMessage += response.statusText || "Unknown error";
+        }
+        setOutput(`ERROR: ${errorMessage}`);
+        setIsLoading(false);
+        return;
+      }
+
       const data = await response.json();
       
       if (data.status === "success") {
         setOutput(data.output || "Performance complete with no output.");
       } else {
-        setOutput(`Error: ${data.error}`);
+        // Handle different error types from backend
+        const errorMsg = data.error || data.message || "Unknown error occurred";
+        const errorDetails = data.details ? `\nDetails: ${data.details}` : "";
+        const errorTrace = data.trace ? `\n\nTrace:\n${data.trace}` : "";
+        setOutput(`ERROR: ${errorMsg}${errorDetails}${errorTrace}`);
       }
     } catch (err) {
-      setOutput("Input Error: Failed to provide the data.");
+      // Handle network errors, JSON parsing errors, etc.
+      if (err instanceof TypeError && err.message.includes('fetch')) {
+        setOutput("ERROR: Network Error - Could not connect to the server. Please check your connection.");
+      } else if (err instanceof SyntaxError) {
+        setOutput("ERROR: Parse Error - Invalid response from server. Please try again.");
+      } else {
+        setOutput(`ERROR: Unexpected Error - ${err.message || "An unexpected error occurred. Please try again."}`);
+      }
     } finally {
       setIsLoading(false);
     }
