@@ -8,7 +8,11 @@ function App() {
   const [code, setCode] = useState('ARE YOU READY FOR IT?\n    SPEAK NOW "Hello Eras Tour"\nLONG LIVE');
   const [output, setOutput] = useState("Terminal ready for performance...");
   const [isLoading, setIsLoading] = useState(false);
-  const [currentTheme, setCurrentTheme] = useState("default");
+  const [currentTheme, setCurrentTheme] = useState(() => {
+    // Load theme from localStorage on initial render
+    const savedTheme = localStorage.getItem('eraslang-theme');
+    return savedTheme && theme[savedTheme] ? savedTheme : "default";
+  });
   const [showThemeDropdown, setShowThemeDropdown] = useState(false);
   const [userInputs, setUserInputs] = useState("");
 
@@ -88,9 +92,10 @@ function App() {
 
   const currentThemeObj = theme[currentTheme];
   
-  // Update body background when theme changes
+  // Update body background when theme changes and persist to localStorage
   useEffect(() => {
     document.body.style.background = theme[currentTheme].background;
+    localStorage.setItem('eraslang-theme', currentTheme);
   }, [currentTheme]);
 
   // Close dropdown when clicking outside

@@ -58,7 +58,7 @@ const DocsTable = ({ items }) => (
 
 const Documentation = () => {
   const [searchParams] = useSearchParams();
-  const themeName = searchParams.get('theme') || 'default';
+  const themeName = searchParams.get('theme') || localStorage.getItem('eraslang-theme') || 'default';
   const currentTheme = theme[themeName] || theme.default;
 
   useEffect(() => {
