@@ -1,60 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { Routes, Route } from "react-router-dom";
 import ErasEditor from "./erasEditor";
-
-const theme = {
-  "default": {
-    background: "#000000",
-    buttonColor: "#1e1e1e",
-  },
-  "red": {
-    background: "#951e1a",
-    buttonColor: "#954d25",
-  },
-  "1989": {
-    background: "#7FFFD4",
-    buttonColor: "#008080",
-  },
-  "Speak Now": {
-    background: "#923c81",
-    buttonColor: "#db7ca5",
-  },
-  "Midnights": {
-    background: "#b8acd1",
-    buttonColor: "#4e4466",
-  },
-  "TTPD" : {
-    background: "#7a7975",
-    buttonColor: "#a79e8f",
-  },
-  "Lover" : {
-    background: "#fdc0cc",
-    buttonColor: "#d5b9e4",
-  },
-  "Showgirl" : {
-    background: "#e46c32",
-    buttonColor: "#5eb298",
-  },
-  "Reputation" : {
-    background: "#727272",
-    buttonColor: "#404040",
-  },
-  "Fearless" : {
-    background: "#ddc477",
-    buttonColor: "#865829",
-  },
-  "Evermore" : {
-    background: "#7f3c10",
-    buttonColor: "#523214",
-  },
-  "Folklore" : {
-    background: "#aaaaaa",
-    buttonColor: "#cccccc",
-  },
-  "Debut" : {
-    background: "#c6e597",
-    buttonColor: "#34f3ff",
-  },
-};
+import Documentation from "./Documentation";
+import { theme } from "./theme";
 
 function App() {
   const [code, setCode] = useState('ARE YOU READY FOR IT?\n    SPEAK NOW "Hello Eras Tour"\nLONG LIVE');
@@ -158,11 +106,26 @@ function App() {
     };
   }, [showThemeDropdown]);
 
-  return (
+  const IDE = () => (
     <div style={{ padding: "20px", width: "100%", maxWidth: "1600px", margin: "0 auto", fontFamily: "sans-serif", boxSizing: "border-box" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
         <h1 style={{ color: "white", fontFamily: "cursive" }}>ErasLang IDE</h1>
         <div style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
+          <button 
+            onClick={() => window.open(`/docs?theme=${currentTheme}`, '_blank')}
+            style={{
+              padding: '10px 20px',
+              backgroundColor: currentThemeObj.buttonColor,
+              color: 'white',
+              fontWeight: 'bold',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontFamily: 'cursive'
+            }}
+          >
+            VIEW DOCUMENTATION
+          </button>
           <button 
             onClick={runPerformance} 
             disabled={isLoading}
@@ -318,6 +281,7 @@ function App() {
           value={userInputs}
           onChange={(e) => setUserInputs(e.target.value)}
           placeholder="e.g. 13, 22, 89"
+          className="inputs-field"
           style={{
             width: '100%',
             padding: '10px',
@@ -363,6 +327,13 @@ function App() {
         </pre>
       </div>
     </div>
+  );
+
+  return (
+    <Routes>
+      <Route path="/" element={<IDE />} />
+      <Route path="/docs" element={<Documentation />} />
+    </Routes>
   );
 }
 
