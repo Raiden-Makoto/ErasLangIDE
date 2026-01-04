@@ -164,6 +164,13 @@ function App() {
         <h1 style={{ color: "white", fontFamily: "cursive" }}>ErasLang IDE</h1>
         <div style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
           <button 
+            onClick={runPerformance} 
+            disabled={isLoading}
+            style={{ padding: "10px 30px", fontSize: "18px", backgroundColor: currentThemeObj.buttonColor, color: "white", fontFamily: "cursive", border: "none", borderRadius: "5px", cursor: "pointer" }}
+          >
+            {isLoading ? "Performing..." : "PERFORM"}
+          </button>
+          <button 
             onClick={saveToFile}
             onMouseEnter={(e) => {
               e.target.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
@@ -191,13 +198,6 @@ function App() {
               <polyline points="17 21 17 13 7 13 7 21"></polyline>
               <polyline points="7 3 7 8 15 8"></polyline>
             </svg>
-          </button>
-          <button 
-            onClick={runPerformance} 
-            disabled={isLoading}
-            style={{ padding: "10px 30px", fontSize: "18px", backgroundColor: currentThemeObj.buttonColor, color: "white", fontFamily: "cursive", border: "none", borderRadius: "5px", cursor: "pointer" }}
-          >
-            {isLoading ? "Performing..." : "PERFORM"}
           </button>
           <div style={{ position: "relative" }} data-theme-dropdown>
             <button
@@ -310,7 +310,7 @@ function App() {
       <ErasEditor value={code} onChange={setCode} />
 
       <div style={{ marginBottom: '10px', marginTop: '20px' }}>
-        <label style={{ color: '#00FF41', display: 'block', marginBottom: '5px', fontFamily: '"Courier New", Courier, monospace' }}>
+        <label style={{ color: '#FFFFFF', display: 'block', marginBottom: '5px', fontFamily: '"Courier New", Courier, monospace', fontWeight: 'bold' }}>
           INPUTS (Comma separated integers for QUESTION...?):
         </label>
         <input 
@@ -325,15 +325,17 @@ function App() {
             color: '#00FF41',
             border: '1px solid #333',
             borderRadius: '4px',
-            fontFamily: '"Courier New", Courier, monospace'
+            fontFamily: '"Courier New", Courier, monospace',
+            fontWeight: 'bold'
           }}
         />
         <div style={{ 
-          color: '#00FF41', 
+          color: '#FFFFFF', 
           fontSize: '14px', 
           marginTop: '5px', 
           fontFamily: '"Courier New", Courier, monospace',
-          fontStyle: 'italic'
+          fontStyle: 'italic',
+          fontWeight: 'bold'
         }}>
           Tip: Every "QUESTION...?" in your code needs one number in the box above.
         </div>

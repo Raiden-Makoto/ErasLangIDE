@@ -8,6 +8,98 @@ const ErasEditor = ({ value, onChange }) => {
     onChange(value);
   };
 
+  const registerAutocomplete = (monaco) => {
+    monaco.languages.registerCompletionItemProvider('eraslang', {
+      provideCompletionItems: (model, position) => {
+        const suggestions = [
+          // 1. Structural Keywords
+          {
+            label: 'ARE YOU READY FOR IT?',
+            kind: monaco.languages.CompletionItemKind.Keyword,
+            insertText: 'ARE YOU READY FOR IT?',
+            detail: 'Main Entry Point'
+          },
+          {
+            label: 'LONG LIVE',
+            kind: monaco.languages.CompletionItemKind.Keyword,
+            insertText: 'LONG LIVE',
+            detail: 'Program Terminator'
+          },
+
+          // 2. IO & Variables
+          {
+            label: 'QUESTION...?',
+            kind: monaco.languages.CompletionItemKind.Field,
+            insertText: 'QUESTION...?',
+            detail: 'User Input (Integer)'
+          },
+          {
+            label: 'SPEAK NOW',
+            kind: monaco.languages.CompletionItemKind.Function,
+            insertText: 'SPEAK NOW ${1:value}',
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            detail: 'Print to Console'
+          },
+
+          // 3. Math Blocks (Shake It Off)
+          {
+            label: 'SHAKE IT OFF',
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: [
+              'SHAKE IT OFF ${1:variable}',
+              '\t${2:MINE} ${3:value}',
+              'CALL IT WHAT YOU WANT ${4:result}'
+            ].join('\n'),
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            detail: 'Math/Logic Block'
+          },
+
+          // 4. Control Flow - While Loop
+          {
+            label: 'IS IT OVER NOW?',
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: [
+              'IS IT OVER NOW? ${1:condition}',
+              '\t${2:// loop body}',
+              'OUT OF THE WOODS'
+            ].join('\n'),
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            detail: 'While Loop'
+          },
+
+          // 5. The Vault (Functions)
+          {
+            label: 'FROM THE VAULT',
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: [
+              'FROM THE VAULT ${1:function_name}',
+              '\tTHE STORY OF US ${2:param1}',
+              '\t${3:// logic}',
+              '\tIMGONNAGETYOUBACK ${4:result}',
+              'CLEAN'
+            ].join('\n'),
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            detail: 'Function Definition'
+          },
+
+          // 6. Constants
+          { label: 'thirteen', kind: monaco.languages.CompletionItemKind.Constant, insertText: 'thirteen' },
+          { label: 'enchanted', kind: monaco.languages.CompletionItemKind.Constant, insertText: 'enchanted' },
+          { label: 'exile', kind: monaco.languages.CompletionItemKind.Constant, insertText: 'exile' },
+
+          // 7. Comments
+          {
+            label: 'DEAR JOHN',
+            kind: monaco.languages.CompletionItemKind.Comment,
+            insertText: 'DEAR JOHN: ${1:comment_text}',
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet
+          }
+        ];
+        return { suggestions: suggestions };
+      }
+    });
+  };
+
   const handleEditorWillMount = (monaco) => {
     // 1. Register the language ID
     monaco.languages.register({ id: 'eraslang' });
@@ -72,6 +164,9 @@ const ErasEditor = ({ value, onChange }) => {
         ],
       },
     });
+
+    // 3. Register autocomplete
+    registerAutocomplete(monaco);
   };
 
   const handleEditorDidMount = (editor, monaco) => {
